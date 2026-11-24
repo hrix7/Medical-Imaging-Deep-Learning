@@ -17,3 +17,9 @@ Added a conservative one-finding study-label review gate for simultaneous positi
 Rechecked six current GitHub trees and the four labs' provenance files; updated exact reviewed commits in docs/DATASET_AUDIT.md. Found synthetic/illustrative data and utilities, no reusable chest X-ray images. External access/terms findings remain dated November 19; no acquisition, agreement acceptance, training or clinical metrics. Existing daily read-only workflow and active daily portfolio development already include this track.
 
 Pre-push: full suite 42 passed; independently generated fixtures produce identical audit JSON; Python compilation and git diff checks passed. Workflow trigger/permission/action-pin tests passed. No website interaction changed in this increment.
+
+## 2026-11-24 — Optional exact release-checksum gate
+
+Added a caller-supplied SHA-256 inventory with exact manifest-path coverage, strict schema/algorithm/digest and duplicate-key validation; row-only mismatch findings and an inventory hash (explicitly null when omitted). Existing decoding/leakage/label checks remain independent. This is post-decode integrity checking, not official-origin proof or license/access approval. No real data acquired, no agreement accepted and no disease results generated. Public-release mapping/access review remains pending.
+
+Validation: full suite 50 passed; correct inventories, lossless re-encoding mismatch, missing/extra/malformed/duplicate/unsupported inventories, optional-null behavior and CLI failure exit tested. Independent fixture audit reproduction, compilation and diff checks passed before publication. Existing read-only daily workflow and pin/permission tests retained. Hosted validation followed after pushing.

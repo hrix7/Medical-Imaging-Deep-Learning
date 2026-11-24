@@ -54,6 +54,25 @@ def read_rows(path: Path) -> tuple[list[dict], str]:
     return rows, sha256(raw)
 
 
+def read_checksums(path: Path, rows: list[dict]) -> tuple[dict, str]:
+    """Exact local inventory, supplied by caller; not license/source approval."""
+    raw=path.read_bytes()
+    def unique(pairs):
+        result={}
+        for key,value in pairs:
+            if key in result:raise ValueError('Duplicate checksum inventory key')
+            result[key]=value
+        return result
+    inventory=json.loads(raw,object_pairs_hook=unique)
+    if not isinstance(inventory,dict) or set(inventory)!={'algorithm','files'} or inventory['algorithm']!='sha256' or not isinstance(inventory['files'],dict):
+        raise ValueError('Exact SHA-256 inventory schema required')
+    files=inventory['files']
+    paths={row.get('path') for row in rows if isinstance(row.get('path'),str)}
+    if set(files)!=paths or any(not isinstance(value,str) or not re.fullmatch('[0-9a-f]{64}',value) for value in files.values()):
+        raise ValueError('Exact manifest path coverage and lowercase SHA-256 digests required')
+    return files,sha256(raw)
+
+
 def local_path(root: Path, relative: str) -> Path:
     p = PurePosixPath(relative)
     if not relative or '\\' in relative or ':' in relative or p.is_absolute() or '..' in p.parts or p.as_posix() != relative:
@@ -87,11 +106,12 @@ def inspect_image(path: Path, max_pixels: int, max_bytes: int) -> dict:
                         file_sha256=sha256(raw), pixel_sha256=sha256(decoded))
 
 
-def audit(manifest: Path, source: Path, data_root: Path, *, max_pixels=16_777_216, max_bytes=100_000_000) -> dict:
+def audit(manifest: Path, source: Path, data_root: Path, *, max_pixels=16_777_216, max_bytes=100_000_000, checksums: Path | None = None) -> dict:
     if type(max_pixels) is not int or type(max_bytes) is not int or min(max_pixels, max_bytes) < 1:
         raise ValueError('Positive integer image resource limits required')
     meta, source_hash = read_source(source)
     rows, manifest_hash = read_rows(manifest)
+    expected,checksum_hash=read_checksums(checksums,rows) if checksums is not None else ({},None)
     root = data_root.resolve(strict=True)
     if not root.is_dir():
         raise ValueError('Image root must be a directory')
@@ -119,6 +139,8 @@ def audit(manifest: Path, source: Path, data_root: Path, *, max_pixels=16_777_21
         except (OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning, SyntaxError):
             # Never include source paths/identifiers or decoder messages in reports.
             issue('unreadable_unsupported_or_outside_root_image', [index]); continue
+        if checksums is not None and info['file_sha256']!=expected[row['path']]:
+            issue('release_checksum_mismatch',[index])
         inspections.append(dict(row=index, **info))
         for key in ('file_sha256', 'pixel_sha256'):
             groups[key][info[key]].append((index, row['split'], row['patient_id']))
@@ -144,7 +166,7 @@ def audit(manifest: Path, source: Path, data_root: Path, *, max_pixels=16_777_21
                 passed=not issues, training_readiness='not_assessed', rows=len(rows), decoded_images=len(inspections),
                 split_label_counts={k: dict(v) for k, v in counts.items()},
                 provenance=dict(dataset_id=meta['dataset_id'], version=meta['version'], source_sha256=source_hash,
-                                manifest_sha256=manifest_hash, validator_sha256=sha256(Path(__file__).read_bytes())),
+                                manifest_sha256=manifest_hash, checksum_inventory_sha256=checksum_hash, validator_sha256=sha256(Path(__file__).read_bytes())),
                 images=inspections, issues=issues, quality_warnings=quality,
                 limitations=['Declared patient/study IDs must come from a reviewed dataset mapping; identifiers cannot prove identity.',
                              'Exact file and decoded-pixel duplicates only; crops, resizes and near-duplicates are not detected.',
@@ -158,9 +180,10 @@ def main() -> int:
     parser.add_argument('manifest', type=Path)
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--data-root', type=Path, required=True)
+    parser.add_argument('--checksums', type=Path, help='Optional exact local SHA-256 release inventory')
     args = parser.parse_args()
     try:
-        result = audit(args.manifest, args.source, args.data_root)
+        result = audit(args.manifest, args.source, args.data_root, checksums=args.checksums)
     except (OSError, ValueError):
         parser.exit(2, 'Invalid manifest, provenance or data-root input; no identifiers are logged.\n')
     print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))

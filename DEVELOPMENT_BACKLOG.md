@@ -19,3 +19,7 @@
 5. Add verified, permission-cleared chest X-ray data-quality/evaluation views to the existing portfolio website. Generic synthetic score demos are not disease detection.
 
 Keep the other four active labs developing. No paid compute, dataset agreements, restricted images or clinical deployment are authorized by this roadmap alone.
+
+## Completed — 2026-11-24
+
+Optional exact release-checksum inventory validation and row-only mismatch reporting (50 full-suite tests). Actual release access/terms/version/patient/label mapping remains the next prerequisite; supplied digests do not establish official origin.
