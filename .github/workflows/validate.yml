@@ -30,9 +30,9 @@ jobs:
         run: |
           mkdir -p outputs
           python scripts/build_cxr_fixture.py data/synthetic-cxr
-          python -m src.cxr_manifest data/synthetic-cxr/manifest.csv --source data/synthetic-cxr/source.json --data-root data/synthetic-cxr > outputs/synthetic-cxr-audit.json
+          python -m src.cxr_manifest data/synthetic-cxr/manifest.csv --source data/synthetic-cxr/source.json --data-root data/synthetic-cxr --patient-map data/synthetic-cxr/patient-map.json > outputs/synthetic-cxr-audit.json
           python scripts/build_cxr_fixture.py data/synthetic-cxr-repeat
-          python -m src.cxr_manifest data/synthetic-cxr-repeat/manifest.csv --source data/synthetic-cxr-repeat/source.json --data-root data/synthetic-cxr-repeat > outputs/repeated-audit.json
+          python -m src.cxr_manifest data/synthetic-cxr-repeat/manifest.csv --source data/synthetic-cxr-repeat/source.json --data-root data/synthetic-cxr-repeat --patient-map data/synthetic-cxr-repeat/patient-map.json > outputs/repeated-audit.json
           cmp outputs/synthetic-cxr-audit.json outputs/repeated-audit.json
       - name: Upload synthetic-only audit
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

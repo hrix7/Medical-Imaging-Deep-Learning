@@ -13,7 +13,7 @@
 ## Ordered next work
 
 1. Select an authorized chest X-ray release, complete terms/access/checksum/label review and implement a tested dataset-specific manifest adapter preserving official patient splits and uncertainty/missing states.
-2. Add patient-ID mapping validation, label-consistency audit and image near-duplicate candidate review without leaking held-out labels into fitting.
+2. Review dataset-specific patient-ID mappings and annotation granularity; add image near-duplicate candidate review without leaking held-out labels into fitting. Optional canonical alias validation and study-label consistency are implemented; actual source mappings remain unverified.
 3. Predeclare one finding and a small training-only baseline; use validation for thresholds and keep test data untouched.
 4. Add measured per-label confusion, AUROC/AUPRC degeneracy rules and patient-level uncertainty before expanding disease labels.
 5. Add verified, permission-cleared chest X-ray data-quality/evaluation views to the existing portfolio website. Generic synthetic score demos are not disease detection.
@@ -23,3 +23,8 @@ Keep the other four active labs developing. No paid compute, dataset agreements,
 ## Completed — 2026-11-24
 
 Optional exact release-checksum inventory validation and row-only mismatch reporting (50 full-suite tests). Actual release access/terms/version/patient/label mapping remains the next prerequisite; supplied digests do not establish official origin.
+
+
+## Completed — 2026-11-27
+
+Optional exact canonical patient mapping detects aliases hidden behind different declared IDs; rejects ambiguous chains/cycles, invalid IDs, incomplete coverage and duplicate keys. Daily synthetic audits now exercise mapped identities. Refreshed six-repository data inventory and NIH source/access evidence. Next acquisition prerequisite is an exact accessible release, metadata/patient/split/label mapping and source checksums; no real images or disease metrics added.

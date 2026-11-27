@@ -13,6 +13,7 @@ python scripts/build_cxr_fixture.py data/synthetic-cxr
 mkdir -p outputs
 python -m src.cxr_manifest data/synthetic-cxr/manifest.csv \
   --source data/synthetic-cxr/source.json --data-root data/synthetic-cxr \
+  --patient-map data/synthetic-cxr/patient-map.json \
   > outputs/cxr-audit.json
 ```
 
@@ -62,3 +63,12 @@ Add `--checksums /private/path/reviewed-checksums.json` to the audit command to 
 Mismatches produce `release_checksum_mismatch` with CSV row numbers and exit 1. The report records the inventory's own SHA-256; without an inventory that field is explicitly null. Image decoding still occurs before digest comparison; this option is an integrity check, not a pre-decode security boundary. No expected hash or image path is echoed. Keep real inventories/reports private alongside real manifests.
 
 A locally supplied inventory is a declaration, not proof of official origin, license clearance, annotation correctness or training readiness. An adapter must document where expected digests came from and how they map to an exact authorized release. Generating hashes from the same untrusted images does not establish authenticity. Existing synthetic CI runs remain download-free. No chest X-ray release is cleared by adding this capability.
+
+
+## Optional canonical patient mapping (November 27)
+
+Some datasets have multiple record or release IDs for one participant. Add `--patient-map /private/path/patient-map.json` to apply a reviewed identity mapping before patient-split and study-ownership checks. The exact JSON schema is `{"schema_version":1,"patients":{"record-a":"canonical-a","record-b":"canonical-a"}}`. Include every distinct declared patient ID exactly once, with no extra IDs. Keys and values use the manifest ID syntax. Canonical IDs are literal final identities: alias chains and cycles are rejected. If a canonical ID is also a declared ID, it must map to itself. Different aliases of one canonical patient may share a study within one split, but cannot span splits. Labels and split assignments are never rewritten.
+
+Reports record `patient_identity_mode` and `provenance.patient_mapping_sha256` (null when omitted), with row-only leakage evidence. Duplicate JSON keys, incomplete coverage, invalid values or ambiguous mapping fail with exit 2; mapped cross-split leakage returns exit 1. Real mapping files remain private under ignored data/output locations. The generated `patient-map.json` contains only original fixture identifiers; the daily workflow exercises it in both independent audits.
+
+A supplied map is a caller assertion. It cannot establish that two real records belong to the same person, validate official splits, or discover unknown overlap across datasets. Review official patient/record mappings before creating it. Without the option, checks retain the declared IDs. No dataset-specific adapter or real-data clearance is implied.

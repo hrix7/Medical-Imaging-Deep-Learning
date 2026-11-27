@@ -11,3 +11,6 @@ def test_daily_checks_are_read_only_and_actions_are_pinned():
     assert len(actions)==3
     assert all(re.fullmatch(r'actions/[a-z-]+@[0-9a-f]{40}',a) for a in actions)
     assert 'python -m pytest -q' in text and 'cmp outputs/' in text
+
+    assert text.count('--patient-map data/') == 2
+    assert "cron: '17 14 * * *'" in text

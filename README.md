@@ -54,3 +54,5 @@ A separate reproducible data-integrity pipeline now validates local grayscale PN
 Start with [setup and schema](docs/CHEST_XRAY_PIPELINE.md), [dataset audit](docs/DATASET_AUDIT.md) and the [development backlog](DEVELOPMENT_BACKLOG.md). Run `python -m pytest -q` before pushing. Daily GitHub Actions run read-only synthetic validation; the portfolio development schedule continues this chest X-ray track.
 
 The data gate also accepts an optional exact SHA-256 inventory (`--checksums`) and reports mismatches by CSV row, with an inventory hash for reproducibility. This checks supplied expectations; it does not certify an official release or authorize data access. See the pipeline documentation.
+
+The optional `--patient-map` gate checks reviewed record aliases against canonical patient identities before split/ownership validation, with exact coverage and a mapping hash. The daily synthetic audit exercises this path; real mappings remain private.

@@ -73,6 +73,32 @@ def read_checksums(path: Path, rows: list[dict]) -> tuple[dict, str]:
     return files,sha256(raw)
 
 
+def read_patient_map(path: Path, rows: list[dict]) -> tuple[dict, str]:
+    """Explicit one-level aliases; supplied identities are not independently proven."""
+    raw = path.read_bytes()
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('Duplicate patient mapping key')
+            result[key] = value
+        return result
+    mapping = json.loads(raw, object_pairs_hook=unique)
+    if (not isinstance(mapping, dict) or set(mapping) != {'schema_version', 'patients'}
+            or type(mapping['schema_version']) is not int or mapping['schema_version'] != 1
+            or not isinstance(mapping['patients'], dict)):
+        raise ValueError('Exact patient mapping schema required')
+    patients = mapping['patients']
+    declared = {row.get('patient_id') for row in rows if isinstance(row.get('patient_id'), str)}
+    if set(patients) != declared or any(
+            not isinstance(value, str) or not IDENTIFIER.fullmatch(key)
+            or not IDENTIFIER.fullmatch(value) for key, value in patients.items()):
+        raise ValueError('Exact patient coverage and valid canonical identifiers required')
+    if any(value in patients and patients[value] != value for value in patients.values()):
+        raise ValueError('Patient mapping must not contain alias chains or cycles')
+    return patients, sha256(raw)
+
+
 def local_path(root: Path, relative: str) -> Path:
     p = PurePosixPath(relative)
     if not relative or '\\' in relative or ':' in relative or p.is_absolute() or '..' in p.parts or p.as_posix() != relative:
@@ -106,12 +132,13 @@ def inspect_image(path: Path, max_pixels: int, max_bytes: int) -> dict:
                         file_sha256=sha256(raw), pixel_sha256=sha256(decoded))
 
 
-def audit(manifest: Path, source: Path, data_root: Path, *, max_pixels=16_777_216, max_bytes=100_000_000, checksums: Path | None = None) -> dict:
+def audit(manifest: Path, source: Path, data_root: Path, *, max_pixels=16_777_216, max_bytes=100_000_000, checksums: Path | None = None, patient_map: Path | None = None) -> dict:
     if type(max_pixels) is not int or type(max_bytes) is not int or min(max_pixels, max_bytes) < 1:
         raise ValueError('Positive integer image resource limits required')
     meta, source_hash = read_source(source)
     rows, manifest_hash = read_rows(manifest)
     expected,checksum_hash=read_checksums(checksums,rows) if checksums is not None else ({},None)
+    patients, patient_map_hash = read_patient_map(patient_map, rows) if patient_map is not None else ({}, None)
     root = data_root.resolve(strict=True)
     if not root.is_dir():
         raise ValueError('Image root must be a directory')
@@ -131,8 +158,10 @@ def audit(manifest: Path, source: Path, data_root: Path, *, max_pixels=16_777_21
             issue('invalid_split_view_or_label', [index]); continue
         counts[row['split']][row['label']] += 1
         study_labels[row['study_id']].append((index, row['label']))
+        canonical_patient = patients.get(row['patient_id'], row['patient_id'])
         for key in ('image_id', 'patient_id', 'study_id'):
-            groups[key][row[key]].append((index, row['split'], row['patient_id']))
+            identity = canonical_patient if key == 'patient_id' else row[key]
+            groups[key][identity].append((index, row['split'], canonical_patient))
         try:
             path = local_path(root, row['path'])
             info = inspect_image(path, max_pixels, max_bytes)
@@ -163,10 +192,11 @@ def audit(manifest: Path, source: Path, data_root: Path, *, max_pixels=16_777_21
             issue('study_conflicting_definitive_labels', [index for index, _ in definitive])
     issues.sort(key=lambda i: (i['code'], i['rows']))
     return dict(schema_version=1, data_kind=meta['data_kind'], target_name=meta['target_name'],
-                passed=not issues, training_readiness='not_assessed', rows=len(rows), decoded_images=len(inspections),
+                passed=not issues, training_readiness='not_assessed',
+                patient_identity_mode='supplied_canonical_mapping' if patient_map is not None else 'declared_ids', rows=len(rows), decoded_images=len(inspections),
                 split_label_counts={k: dict(v) for k, v in counts.items()},
                 provenance=dict(dataset_id=meta['dataset_id'], version=meta['version'], source_sha256=source_hash,
-                                manifest_sha256=manifest_hash, checksum_inventory_sha256=checksum_hash, validator_sha256=sha256(Path(__file__).read_bytes())),
+                                manifest_sha256=manifest_hash, checksum_inventory_sha256=checksum_hash, patient_mapping_sha256=patient_map_hash, validator_sha256=sha256(Path(__file__).read_bytes())),
                 images=inspections, issues=issues, quality_warnings=quality,
                 limitations=['Declared patient/study IDs must come from a reviewed dataset mapping; identifiers cannot prove identity.',
                              'Exact file and decoded-pixel duplicates only; crops, resizes and near-duplicates are not detected.',
@@ -181,9 +211,10 @@ def main() -> int:
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--data-root', type=Path, required=True)
     parser.add_argument('--checksums', type=Path, help='Optional exact local SHA-256 release inventory')
+    parser.add_argument('--patient-map', type=Path, help='Optional exact declared-to-canonical patient mapping')
     args = parser.parse_args()
     try:
-        result = audit(args.manifest, args.source, args.data_root, checksums=args.checksums)
+        result = audit(args.manifest, args.source, args.data_root, checksums=args.checksums, patient_map=args.patient_map)
     except (OSError, ValueError):
         parser.exit(2, 'Invalid manifest, provenance or data-root input; no identifiers are logged.\n')
     print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))

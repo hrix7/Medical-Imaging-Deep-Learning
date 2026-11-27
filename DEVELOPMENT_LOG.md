@@ -23,3 +23,12 @@ Pre-push: full suite 42 passed; independently generated fixtures produce identic
 Added a caller-supplied SHA-256 inventory with exact manifest-path coverage, strict schema/algorithm/digest and duplicate-key validation; row-only mismatch findings and an inventory hash (explicitly null when omitted). Existing decoding/leakage/label checks remain independent. This is post-decode integrity checking, not official-origin proof or license/access approval. No real data acquired, no agreement accepted and no disease results generated. Public-release mapping/access review remains pending.
 
 Validation: full suite 50 passed; correct inventories, lossless re-encoding mismatch, missing/extra/malformed/duplicate/unsupported inventories, optional-null behavior and CLI failure exit tested. Independent fixture audit reproduction, compilation and diff checks passed before publication. Existing read-only daily workflow and pin/permission tests retained. Hosted validation followed after pushing.
+
+
+## 2026-11-27 — Canonical patient aliases and refreshed dataset evidence
+
+Added optional exact declared-to-canonical patient mapping before patient-split and study-ownership checks. Multiple aliases for one patient now expose cross-split leakage; same-patient aliases can share a study within one split. Explicit one-level mappings reject chains/cycles, duplicate keys, missing/extra coverage and invalid identifiers. Reports retain row-only evidence, identity mode and mapping SHA-256, and do not claim identity proof or training readiness. Existing labels and splits are not rewritten.
+
+Added 20 boundary/CLI/privacy tests; original fixture generation now emits a synthetic identity map and both daily independent audits exercise it. Refreshed the six current repository trees and provenance inventory, rechecked three PhysioNet candidate access sections and documented NIH hosting terms and remaining release/checksum/mapping prerequisites. No real image or model acquisition, agreement acceptance, paid access or disease metrics.
+
+Pre-push validation: full suite 70 passed; independently regenerated mapped audits were byte-identical; compilation and git diff checks passed. Workflow policy tests verify daily/push/PR triggers, read-only permissions and pinned actions. actionlint is not installed, so no actionlint run is claimed. Hosted validation is followed after publication. Existing active 6 a.m. Phoenix portfolio automation includes this track; the repository's read-only synthetic check runs daily at 14:17 UTC.
