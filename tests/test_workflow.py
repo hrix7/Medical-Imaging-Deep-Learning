@@ -14,3 +14,6 @@ def test_daily_checks_are_read_only_and_actions_are_pinned():
 
     assert text.count('--patient-map data/') == 2
     assert "cron: '17 14 * * *'" in text
+
+    assert text.count('-m src.nih_metadata_preflight') == 2
+    assert 'cmp outputs/nih-metadata-audit.json outputs/nih-metadata-repeat.json' in text

@@ -34,10 +34,19 @@ jobs:
           python scripts/build_cxr_fixture.py data/synthetic-cxr-repeat
           python -m src.cxr_manifest data/synthetic-cxr-repeat/manifest.csv --source data/synthetic-cxr-repeat/source.json --data-root data/synthetic-cxr-repeat --patient-map data/synthetic-cxr-repeat/patient-map.json > outputs/repeated-audit.json
           cmp outputs/synthetic-cxr-audit.json outputs/repeated-audit.json
+      - name: Repeat synthetic NIH-shaped metadata preflight
+        run: |
+          python scripts/build_nih_fixture.py data/synthetic-nih
+          python scripts/build_nih_fixture.py data/synthetic-nih-repeat
+          python -m src.nih_metadata_preflight data/synthetic-nih/metadata.csv --train-val data/synthetic-nih/train_val.txt --test data/synthetic-nih/test.txt > outputs/nih-metadata-audit.json
+          python -m src.nih_metadata_preflight data/synthetic-nih-repeat/metadata.csv --train-val data/synthetic-nih-repeat/train_val.txt --test data/synthetic-nih-repeat/test.txt > outputs/nih-metadata-repeat.json
+          cmp outputs/nih-metadata-audit.json outputs/nih-metadata-repeat.json
       - name: Upload synthetic-only audit
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: synthetic-cxr-manifest-audit
-          path: outputs/synthetic-cxr-audit.json
+          path: |
+            outputs/synthetic-cxr-audit.json
+            outputs/nih-metadata-audit.json
           if-no-files-found: error
           retention-days: 7

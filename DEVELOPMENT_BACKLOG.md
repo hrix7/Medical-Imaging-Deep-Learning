@@ -28,3 +28,8 @@ Optional exact release-checksum inventory validation and row-only mismatch repor
 ## Completed — 2026-11-27
 
 Optional exact canonical patient mapping detects aliases hidden behind different declared IDs; rejects ambiguous chains/cycles, invalid IDs, incomplete coverage and duplicate keys. Daily synthetic audits now exercise mapped identities. Refreshed six-repository data inventory and NIH source/access evidence. Next acquisition prerequisite is an exact accessible release, metadata/patient/split/label mapping and source checksums; no real images or disease metrics added.
+
+
+## Completed — 2026-12-01
+
+Official NIH folder/README/downloader inventory reviewed in the supported browser; metadata/native partition preflight added with original synthetic fixtures. Study IDs are not inferred from follow-up counters. Exact acquired v2020 bytes/schema, official checksums, release-log/label semantics and study mapping remain unresolved before the actual image adapter.

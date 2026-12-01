@@ -56,3 +56,5 @@ Start with [setup and schema](docs/CHEST_XRAY_PIPELINE.md), [dataset audit](docs
 The data gate also accepts an optional exact SHA-256 inventory (`--checksums`) and reports mismatches by CSV row, with an inventory hash for reproducibility. This checks supplied expectations; it does not certify an official release or authorize data access. See the pipeline documentation.
 
 The optional `--patient-map` gate checks reviewed record aliases against canonical patient identities before split/ownership validation, with exact coverage and a mapping hash. The daily synthetic audit exercises this path; real mappings remain private.
+
+The separate `src/nih_metadata_preflight.py` now checks locally supplied NIH-shaped metadata and native train/validation-versus-test lists using original synthetic fixtures. It preserves missing findings and checks declared patient leakage, but does not download data, assign study IDs, build an image adapter or establish training readiness.

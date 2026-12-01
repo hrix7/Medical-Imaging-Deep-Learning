@@ -72,3 +72,18 @@ Some datasets have multiple record or release IDs for one participant. Add `--pa
 Reports record `patient_identity_mode` and `provenance.patient_mapping_sha256` (null when omitted), with row-only leakage evidence. Duplicate JSON keys, incomplete coverage, invalid values or ambiguous mapping fail with exit 2; mapped cross-split leakage returns exit 1. Real mapping files remain private under ignored data/output locations. The generated `patient-map.json` contains only original fixture identifiers; the daily workflow exercises it in both independent audits.
 
 A supplied map is a caller assertion. It cannot establish that two real records belong to the same person, validate official splits, or discover unknown overlap across datasets. Review official patient/record mappings before creating it. Without the option, checks retain the declared IDs. No dataset-specific adapter or real-data clearance is implied.
+
+
+## NIH-shaped metadata preflight (December 1)
+
+This separate engineering gate audits local metadata and the two supplied official partition lists before image acquisition or manifest adaptation. It requires the documented column subset `Image Index`, `Finding Labels`, `Follow-up #`, `Patient ID`, `View Position`; additional unique columns are allowed. This is not a verified full schema for an acquired v2020 release. Findings accept the documented fourteen tokens and `No Finding`; blank findings are counted explicitly, never relabeled negative. Mixed `No Finding`/finding tokens fail for review. Image basenames must be normalized PNG names, patient/follow-up fields nonnegative decimal identifiers and views AP/PA. No patient identity is inferred from a filename or follow-up number.
+
+```bash
+python scripts/build_nih_fixture.py data/synthetic-nih
+python -m src.nih_metadata_preflight data/synthetic-nih/metadata.csv \
+  --train-val data/synthetic-nih/train_val.txt --test data/synthetic-nih/test.txt
+```
+
+Both nonempty split lists must contain unique image basenames and exactly cover the supplied metadata scope without overlap. Metadata duplicates and patients spanning partitions fail. Patient numeric IDs normalize leading zeros solely for declared-ID grouping. No training/validation allocation is invented. CSV row numbers identify findings; a split-only unmatched entry is an aggregate count with no source basename. Exit codes are 0 passed, 1 findings, 2 invalid inputs. The report always states `training_readiness: not_assessed` and `manifest_adapter: not_implemented` and records local input/validator hashes.
+
+Keep real metadata/lists/reports under ignored private data/output locations, outside public commits. CI exercises original synthetic metadata twice and compares reports; it does not fetch NIH data or execute the official downloader. Review exact actual bytes/release/checksums/updated schema, study mapping, license obligations and label definitions before adapting any real images.
