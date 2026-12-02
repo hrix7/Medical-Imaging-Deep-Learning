@@ -31,7 +31,7 @@ def audit(metadata,train_val,test):
     issues=[];images=defaultdict(list);patients=defaultdict(list);missing_labels=0
     def issue(code,indices):issues.append(dict(code=code,rows=sorted(set(indices))))
     for number,row in enumerate(rows,2):
-        if set(row)!=set(headers) or any(not isinstance(row.get(key),str) or row[key]!=row[key].strip() for key in COLUMNS):
+        if set(row)!=set(headers) or any(not isinstance(row.get(key),str) for key in headers) or any(row[key]!=row[key].strip() for key in COLUMNS):
             issue('malformed_metadata_row',[number]);continue
         name=row['Image Index'];patient=row['Patient ID'];follow=row['Follow-up #']
         if not IMAGE.fullmatch(name) or not re.fullmatch(r'[0-9]{1,19}',patient) or not re.fullmatch(r'[0-9]{1,19}',follow):

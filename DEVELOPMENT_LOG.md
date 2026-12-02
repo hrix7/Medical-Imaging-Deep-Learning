@@ -39,3 +39,11 @@ Pre-push validation: full suite 70 passed; independently regenerated mapped audi
 Added strict documented-column-subset metadata/native-partition checks: exact scope coverage, duplicate images/list entries, declared numeric patient-ID normalization/leakage, native finding vocabulary and No Finding conflicts, explicit missing labels and AP/PA views. Aggregate/row-only reports retain local hashes and explicit not-assessed training readiness/no image adapter. No follow-up-to-study inference or negative-label conversion. Ten new tests plus updated workflow checks; original fixture generator and twice-repeated metadata audit now run in read-only scheduled CI.
 
 Reviewed official NIH folder, README pages with metadata/split definitions, twelve-archive inventory and downloader source without executing it. Actual v2020 metadata bytes, release history/checksums and study mapping remain unverified. FAQ preview failed; initial download-listener misuse stalled and no successful download is claimed. No raw patient metadata, images, model fitting, agreement, paid access or clinical metric introduced. Source evidence and exact unresolved contract are recorded in docs/DATASET_AUDIT.md. Full pre-push suite 80 passed; independent fixture/audit repetition, compilation and diff checks recorded before publication. Existing action pin/read-only policy retained; hosted validation followed after publication.
+
+## 2026-12-02
+
+Metadata preflight rejects truncated optional columns as malformed rows, while permitting explicitly empty optional cells. Reports only row numbers; no identifier disclosure.
+
+Next: retain predeclared comparisons; verify public release provenance before data integration.
+
+Validation: 81 full-suite tests passed before publication; repeated independently generated NIH-shaped metadata audits and repeated synthetic image audits matched. Scoped diff and whitespace checks passed. Workflows unchanged; existing workflow policy tests passed. No real patient data, holdout tuning or clinical claims.

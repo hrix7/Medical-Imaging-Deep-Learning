@@ -33,3 +33,9 @@ Optional exact canonical patient mapping detects aliases hidden behind different
 ## Completed — 2026-12-01
 
 Official NIH folder/README/downloader inventory reviewed in the supported browser; metadata/native partition preflight added with original synthetic fixtures. Study IDs are not inferred from follow-up counters. Exact acquired v2020 bytes/schema, official checksums, release-log/label semantics and study mapping remain unresolved before the actual image adapter.
+
+## 2026-12-02
+
+Metadata preflight rejects truncated optional columns as malformed rows, while permitting explicitly empty optional cells. Reports only row numbers; no identifier disclosure.
+
+Next: retain predeclared comparisons; verify public release provenance before data integration.

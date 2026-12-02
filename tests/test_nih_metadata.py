@@ -50,3 +50,13 @@ def test_cli_status_and_safe_errors(files):
     rows[2][3]='1';write(rows);assert subprocess.run(command,capture_output=True).returncode==1
     (root/'test.txt').write_text('private/id.png\n');result=subprocess.run(command,capture_output=True,text=True)
     assert result.returncode==2 and not result.stdout and 'private' not in result.stderr
+
+
+def test_truncated_optional_column_is_malformed(files):
+    root,rows,write=files
+    import csv
+    from src.nih_metadata_preflight import COLUMNS
+    with (root/'metadata.csv').open('w',newline='') as stream:
+        writer=csv.writer(stream);writer.writerow(list(COLUMNS)+['Optional'])
+        for row in rows:writer.writerow(row)
+    assert 'malformed_metadata_row' in codes(run(root))
